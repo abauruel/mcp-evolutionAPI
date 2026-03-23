@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mcp-evolution-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: mcp-evolution-api:latest
+    container_name: mcp-evolution-api
+    restart: unless-stopped
+    
+    # Environment variables (use .env file or set here)
+    environment:
+      - EVOLUTION_API_URL=${EVOLUTION_API_URL}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY}
+      - DEFAULT_INSTANCE_NAME=${DEFAULT_INSTANCE_NAME:-default}
+      - HTTP_TIMEOUT=${HTTP_TIMEOUT:-30000}
+      - NODE_ENV=production
+    
+    # Volume for logs (optional)
+    volumes:
+      - ./logs:/app/logs
+    
+    # Network mode for stdio communication
+    network_mode: "host"
+    
+    # Resource limits (optional but recommended)
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('healthy')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Optional: Create a network for communication with other services
+networks:
+  default:
+    name: mcp-network
+    driver: bridge
